@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BioSonys 👾</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👾</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+  /* Убираем синее выделение при нажатии на телефоне и фокус */
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden; /* Блокируем скролл, если контент влезает */
+}
+
+/* --- ТЕМЫ --- */
+:root {
+  --bg-color: #0a0a0a;
+  --text-color: #ffffff;
+  --accent-color: #66ccff;
+  --particle-color: #66ccff;
+  --hover-color: #ff66cc;
+}
+
+[data-theme="matrix"] { --bg-color: #000000; --text-color: #00ff00; --accent-color: #00ff00; --particle-color: #00ff00; --hover-color: #ccffcc; }
+[data-theme="cyberpunk"] { --bg-color: #050510; --text-color: #ff00ff; --accent-color: #00ffff; --particle-color: #00ffff; --hover-color: #ff00ff; }
+[data-theme="galaxy"] { --bg-color: #050010; --text-color: #ffffff; --accent-color: #9d00ff; --particle-color: #9d00ff; --hover-color: #ff00cc; }
+[data-theme="aurora"] { --bg-color: #00101a; --text-color: #ccffcc; --accent-color: #00ffcc; --particle-color: #00ffcc; --hover-color: #66ff99; }
+[data-theme="fire"] { --bg-color: #1a0500; --text-color: #ffcccc; --accent-color: #ff4500; --particle-color: #ff4500; --hover-color: #ffcc00; }
+[data-theme="sunset"] { --bg-color: #1a0a20; --text-color: #ffcc99; --accent-color: #ff6600; --particle-color: #ff6600; --hover-color: #ff3366; }
+[data-theme="ocean"] { --bg-color: #001025; --text-color: #ccffff; --accent-color: #0077ff; --particle-color: #0077ff; --hover-color: #00ccff; }
+[data-theme="forest"] { --bg-color: #001a00; --text-color: #ccffcc; --accent-color: #00cc44; --particle-color: #00cc44; --hover-color: #aaffaa; }
+[data-theme="neon"] { --bg-color: #100020; --text-color: #ffffff; --accent-color: #ff00ff; --particle-color: #ff00ff; --hover-color: #ffff00; }
+[data-theme="retro"] { --bg-color: #2b1d0e; --text-color: #ffcc88; --accent-color: #ff8800; --particle-color: #ff8800; --hover-color: #88ff00; }
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+canvas#bgCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.container {
+  width: 100%;
+  max-width: 520px; /* Увеличен размер контейнера */
+  padding: 15px 25px;
+  z-index: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+/* Анимированный заголовок */
+h1 {
+  font-size: 2.4rem; /* Увеличен размер заголовка */
+  margin: 0 0 5px 0;
+  background: linear-gradient(90deg, var(--accent-color), var(--hover-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 1px;
+  /* Эффект пульсации/свечения */
+  animation: pulseGlow 4s infinite alternate ease-in-out;
+}
+
+@keyframes pulseGlow {
+  0% { text-shadow: 0 0 10px var(--accent-color), 0 0 20px rgba(0,0,0,0.5); }
+  100% { text-shadow: 0 0 20px var(--accent-color), 0 0 40px var(--hover-color); }
+}
+
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+button {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-color);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 12px 25px; /* Увеличен размер кнопок */
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  backdrop-filter: blur(5px);
+  transition: all 0.2s;
+  user-select: none;
+}
+
+button:active {
+  transform: scale(0.95);
+  background: var(--accent-color);
+  color: var(--bg-color);
+}
+
+.section-title {
+  font-size: 0.85rem;
+  margin: 25px 0 12px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  opacity: 0.6;
+  font-weight: 700;
+}
+
+/* --- СОЦСЕТИ С ИКОНКАМИ --- */
+.social-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.social-links a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 15px; /* Увеличен паддинг */
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 18px;
+  color: var(--text-color);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: all 0.3s;
+}
+
+.social-links svg {
+  width: 30px; /* Увеличен размер иконок */
+  height: 30px;
+  margin-bottom: 8px;
+  fill: currentColor;
+  transition: fill 0.3s ease;
+}
+
+.social-links a:active {
+  transform: scale(0.95);
+  background: rgba(255,255,255,0.1);
+  border-color: var(--accent-color);
+}
+
+/* Друзья и Инфо */
+.info-block {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 15px;
+  padding: 15px;
+  margin-top: 5px;
+  border: 1px solid rgba(255,255,255,0.05);
+  backdrop-filter: blur(5px);
+  font-size: 0.9rem; /* Увеличен размер текста */
+}
+
+.friend-link {
+  color: var(--text-color);
+  text-decoration: none;
+  margin: 0 8px;
+  font-weight: 600;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.friend-link::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  bottom: -4px;
+  left: 0;
+  background: var(--accent-color);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+.friend-link:hover::after { transform: scaleX(1); }
+
+
+/* Модальное окно */
+#themeModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(10px);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  animation: fadeIn 0.3s forwards;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+.modalContent {
+  background: var(--bg-color);
+  border: 1px solid var(--accent-color);
+  padding: 25px;
+  border-radius: 20px;
+  width: 85%;
+  max-width: 350px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+/* Снекбар */
+.snackbar {
+  position: fixed;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: rgba(20, 20, 20, 0.9);
+  color: var(--accent-color);
+  border: 1px solid var(--accent-color);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-weight: bold;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  z-index: 2000;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  font-size: 0.9rem;
+  backdrop-filter: blur(10px);
+}
+.snackbar.show { transform: translateX(-50%) translateY(0); }
+
+/* Анимация конфетти */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Медиа-запрос для очень маленьких экранов */
+@media (max-height: 700px) {
+  .container { justify-content: flex-start; overflow-y: auto; padding-top: 20px; }
+  body { overflow: auto; display: block; }
+}
+</style>
+</head>
+
+<body data-theme="dark">
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="container">
+  <h1>BioSonys 👾</h1>
+  
+  <p style="font-size: 0.95rem; opacity: 0.7;">
+    Telegram: <a href="https://t.me/sonysyn" style="color:var(--accent-color); text-decoration:none; font-weight:bold;">@sonysyn</a>
+  </p>
+  
+  <div class="action-buttons">
+    <button id="copyTelegram">Скопировать</button>
+    <button id="themeButton">Сменить тему</button>
+  </div>
+  
+  <div class="section-title">Social Media</div>
+  <div class="social-links">
+    <a href="http://tiktok.com/@sonysyn" target="_blank">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+      TikTok
+    </a>
+    
+    <a href="http://tiktok.com/@tercabomly1974332" target="_blank">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+      TikTok 2
+    </a>
+    
+    <a href="https://youtube.com/@sonysyn?si=74YaBMunxN2_Rtbf" target="_blank">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      YouTube
+    </a>
+  </div>
+  
+  <div class="section-title">Best Friends</div>
+  <div class="info-block">
+    <a href="https://t.me/wredn1x" class="friend-link">wredn1x</a>
+    <a href="https://t.me/k1mallh" class="friend-link">k1mallh</a>
+    <a href="https://t.me/Kimkkik" class="friend-link">Kimkkik</a>
+  </div>
+  
+  <div class="section-title">Status</div>
+  <div class="info-block" style="display: flex; justify-content: space-around; gap: 15px;">
+    <span>📍 Россия</span>
+    <span>📅 <span id="date"></span></span>
+  </div>
+
+</div>
+
+<div id="snackbar" class="snackbar"></div>
+
+<div id="themeModal">
+  <div class="modalContent">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">
+      <h3 style="margin:0; font-size:1.1rem;">Select Theme</h3>
+      <button id="closeModal" style="padding:5px 10px; width:auto; border:none; background:transparent; font-size:1.2rem;">✕</button>
+    </div>
+    <div class="theme-grid" id="themeGrid"></div>
+  </div>
+</div>
+
+<script>
+const themes = [
+  { id: 'dark', name: 'Dark', emoji: '🌙' },
+  { id: 'matrix', name: 'Matrix', emoji: '🟢' },
+  { id: 'cyberpunk', name: 'Cyberpunk', emoji: '🤖' },
+  { id: 'galaxy', name: 'Galaxy', emoji: '🌌' },
+  { id: 'aurora', name: 'Aurora', emoji: '🌠' },
+  { id: 'fire', name: 'Fire', emoji: '🔥' },
+  { id: 'sunset', name: 'Sunset', emoji: '🌅' },
+  { id: 'ocean', name: 'Ocean', emoji: '🌊' },
+  { id: 'forest', name: 'Forest', emoji: '🌳' },
+  { id: 'neon', name: 'Neon', emoji: '💡' },
+  { id: 'retro', name: 'Retro', emoji: '📼' }
+];
+
+let particles = [];
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let mouse = { x: null, y: null };
+
+function hexToRgba(hex, alpha) {
+  let c;
+  if(/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex)){
+      c= hex.substring(1).split('');
+      if(c.length== 3){ c= [c[0], c[0], c[1], c[1], c[2], c[2]]; }
+      c= '0x'+c.join('');
+      return 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+','+alpha+')';
+  }
+  return 'rgba(0,0,0,'+alpha+')';
+}
+
+/* --- Логика Анимации Частиц --- */
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 2 + 1;
+    this.speedX = (Math.random() * 2 - 1) * 0.5;
+    this.speedY = (Math.random() * 2 - 1) * 0.5;
+  }
+  update() {
+    if (mouse.x != null) {
+      let dx = mouse.x - this.x;
+      let dy = mouse.y - this.y;
+      let distance = Math.sqrt(dx*dx + dy*dy);
+      if (distance < 100) {
+        const force = (100 - distance) / 100;
+        this.speedX -= (dx/distance) * force * 0.2;
+        this.speedY -= (dy/distance) * force * 0.2;
+      }
+    }
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+      this.speedX *= -1; this.speedY *= -1;
+    }
+  }
+  draw() {
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--particle-color');
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function initCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  particles = [];
+  const count = Math.min(Math.floor(window.innerWidth * window.innerHeight / 10000), 80);
+  for (let i = 0; i < count; i++) particles.push(new Particle());
+}
+
+function animate() {
+  const bgColorHex = getComputedStyle(document.body).getPropertyValue('--bg-color').trim();
+  // ИСПРАВЛЕНЫЙ ФОН: Используем цвет темы с высокой прозрачностью для следа
+  ctx.fillStyle = hexToRgba(bgColorHex, 0.2); 
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  particles.forEach(p => { p.update(); p.draw(); });
+  
+  const pColor = getComputedStyle(document.body).getPropertyValue('--particle-color');
+  ctx.strokeStyle = pColor;
+  ctx.lineWidth = 0.3;
+  
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      if (Math.sqrt(dx*dx + dy*dy) < 80) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+/* --- Дополнительный функционал --- */
+
+function showSnackbar(msg) {
+  const sb = document.getElementById('snackbar');
+  sb.textContent = msg;
+  sb.classList.add('show');
+  setTimeout(() => sb.classList.remove('show'), 2000);
+}
+
+function changeTheme(id) {
+  document.body.setAttribute('data-theme', id);
+  localStorage.setItem('theme', id);
+  showSnackbar(themes.find(t=>t.id===id).name + ' Activated');
+  document.getElementById('themeModal').style.display = 'none';
+}
+
+function createConfetti() {
+  const confettiCount = 20;
+  const pColor = getComputedStyle(document.body).getPropertyValue('--particle-color');
+  const hColor = getComputedStyle(document.body).getPropertyValue('--hover-color');
+  const colors = [pColor, hColor, '#ffffff'];
+  
+  for (let i = 0; i < confettiCount; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+    // Создаем конфетти в центре контейнера
+    confetti.style.left = `calc(50% + ${Math.random() * 40 - 20}px)`; 
+    confetti.style.top = `calc(50% + ${Math.random() * 40 - 20}px)`;
+    
+    document.body.appendChild(confetti);
+    
+    // Анимация: полет вверх с вращением и угасанием
+    const anim = confetti.animate([
+      { transform: `translateY(0) rotate(0deg) scale(1)`, opacity: 1 },
+      { transform: `translateY(${Math.random() * -300 - 50}px) translateX(${Math.random() * 100 - 50}px) rotate(${Math.random() * 720}deg) scale(0.5)`, opacity: 0 }
+    ], {
+      duration: Math.random() * 1000 + 1500,
+      easing: 'ease-out',
+      fill: 'forwards'
+    });
+    
+    // Уборка DOM элемента после завершения анимации
+    anim.onfinish = () => confetti.remove();
+  }
+}
+
+// Инициализация
+window.onload = () => {
+  const saved = localStorage.getItem('theme') || 'dark';
+  document.body.setAttribute('data-theme', saved);
+  
+  // Дата
+  document.getElementById('date').textContent = new Date().toLocaleDateString('ru-RU');
+  
+  // Генерация кнопок тем
+  const grid = document.getElementById('themeGrid');
+  themes.forEach(t => {
+    const btn = document.createElement('button');
+    btn.innerHTML = `${t.emoji} ${t.name}`;
+    btn.onclick = () => changeTheme(t.id);
+    grid.appendChild(btn);
+  });
+
+  initCanvas();
+  animate();
+};
+
+// Обработчики событий
+window.addEventListener('resize', initCanvas);
+window.addEventListener('mousemove', e => { mouse.x = e.x; mouse.y = e.y; });
+window.addEventListener('touchstart', e => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; });
+window.addEventListener('touchend', () => { mouse.x = null; mouse.y = null; });
+
+document.getElementById('themeButton').onclick = () => document.getElementById('themeModal').style.display = 'flex';
+document.getElementById('closeModal').onclick = () => document.getElementById('themeModal').style.display = 'none';
+
+document.getElementById('copyTelegram').onclick = () => {
+  navigator.clipboard.writeText('@sonysyn');
+  showSnackbar('Скопировано!');
+  createConfetti(); // Вызываем конфетти
+};
+</script>
+</body>
+</html>
+
